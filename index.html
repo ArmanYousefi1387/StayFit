@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FitPulse" />
+  <meta name="description" content="مدیریت هوشمند تمرینات بدنسازی" />
+
+  <title>FitPulse — تمرین هوشمند</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;900&family=Lalezar&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="dark-mode">
+
+  <!-- ══════════════════════════════════════
+       SPLASH SCREEN
+  ══════════════════════════════════════ -->
+  <div id="splash-screen">
+    <div class="splash-logo">
+      <div class="splash-icon">⚡</div>
+      <h1 class="splash-title">FitPulse</h1>
+      <p class="splash-sub">تمرین هوشمند</p>
+    </div>
+    <div class="splash-loader">
+      <div class="loader-bar"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       MAIN APP WRAPPER
+  ══════════════════════════════════════ -->
+  <div id="app" class="hidden">
+
+    <!-- ─── TOP HEADER ─── -->
+    <header class="app-header glass-card">
+      <div class="header-right">
+        <button id="btn-menu" class="icon-btn" aria-label="منو">
+          <span class="hamburger"></span>
+        </button>
+        <div class="header-brand">
+          <span class="brand-icon">⚡</span>
+          <span class="brand-name">FitPulse</span>
+        </div>
+      </div>
+      <div class="header-left">
+        <button id="btn-theme" class="icon-btn" aria-label="تغییر تم" title="تغییر تم">
+          <span id="theme-icon">🌙</span>
+        </button>
+        <button id="btn-add-day" class="icon-btn neon-btn" aria-label="افزودن روز">
+          <span>＋</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ─── SIDE DRAWER ─── -->
+    <div id="overlay" class="overlay hidden"></div>
+    <nav id="side-drawer" class="side-drawer glass-card hidden">
+      <div class="drawer-header">
+        <span class="drawer-title">روزهای تمرین</span>
+        <button id="btn-close-drawer" class="icon-btn">✕</button>
+      </div>
+      <ul id="drawer-day-list" class="drawer-day-list"></ul>
+      <div class="drawer-footer">
+        <p class="drawer-tip">💡 برای مدیریت روزها از صفحه اصلی استفاده کنید</p>
+      </div>
+    </nav>
+
+    <!-- ─── VIEWS CONTAINER ─── -->
+    <main id="views-container">
+
+      <!-- ════ VIEW: HOME (لیست روزها) ════ -->
+      <section id="view-home" class="view active">
+        <div class="view-header">
+          <h2 class="view-title">برنامه هفتگی</h2>
+          <p class="view-subtitle" id="home-subtitle">روزهای تمرین خود را مدیریت کنید</p>
+        </div>
+        <div id="days-grid" class="days-grid"></div>
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-icon">🏋️</div>
+          <h3>هنوز روزی اضافه نشده</h3>
+          <p>با کلیک روی دکمه ＋ اولین روز تمرین را بسازید</p>
+        </div>
+      </section>
+
+      <!-- ════ VIEW: DAY DETAIL (حرکات روز) ════ -->
+      <section id="view-day" class="view hidden">
+        <div class="view-header">
+          <button id="btn-back-home" class="back-btn">
+            <span>‹</span> بازگشت
+          </button>
+          <div class="day-header-info">
+            <h2 id="day-view-title" class="view-title"></h2>
+            <span id="day-view-badge" class="day-badge"></span>
+          </div>
+          <div class="day-actions">
+            <button id="btn-edit-day" class="icon-btn" title="ویرایش روز">✏️</button>
+            <button id="btn-delete-day" class="icon-btn danger-btn" title="حذف روز">🗑️</button>
+            <button id="btn-start-workout" class="neon-btn start-btn">شروع تمرین</button>
+          </div>
+        </div>
+        <div class="exercises-header">
+          <span id="exercises-count" class="count-badge"></span>
+          <button id="btn-add-exercise" class="add-exercise-btn glass-card">
+            <span>＋</span> افزودن حرکت
+          </button>
+        </div>
+        <div id="exercises-list" class="exercises-list"></div>
+        <div id="exercises-empty" class="empty-state hidden">
+          <div class="empty-icon">💪</div>
+          <h3>هنوز حرکتی اضافه نشده</h3>
+          <p>با کلیک روی "افزودن حرکت" شروع کنید</p>
+        </div>
+      </section>
+
+      <!-- ════ VIEW: WORKOUT MODE (اجرای تمرین) ════ -->
+      <section id="view-workout" class="view hidden">
+        <div class="view-header workout-header">
+          <button id="btn-back-day" class="back-btn">
+            <span>‹</span> بازگشت
+          </button>
+          <div class="workout-title-wrap">
+            <h2 id="workout-view-title" class="view-title"></h2>
+            <div class="workout-progress-text">
+              <span id="workout-done-count">۰</span> از <span id="workout-total-count">۰</span> ست
+            </div>
+          </div>
+          <button id="btn-finish-workout" class="neon-btn finish-btn hidden">اتمام ✓</button>
+        </div>
+
+        <!-- نوار پیشرفت کلی -->
+        <div class="global-progress-wrap">
+          <div class="global-progress-bar">
+            <div id="global-progress-fill" class="global-progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- تایمر استراحت -->
+        <div id="rest-timer" class="rest-timer glass-card hidden">
+          <div class="rest-timer-inner">
+            <svg class="timer-ring" viewBox="0 0 120 120">
+              <circle class="ring-bg" cx="60" cy="60" r="52"/>
+              <circle id="ring-fill" class="ring-fill" cx="60" cy="60" r="52"/>
+            </svg>
+            <div class="timer-content">
+              <span class="timer-label">استراحت</span>
+              <span id="timer-display" class="timer-display">60</span>
+              <span class="timer-unit">ثانیه</span>
+            </div>
+          </div>
+          <div class="timer-btns">
+            <button id="btn-skip-timer" class="glass-card timer-skip-btn">رد کردن ⏭</button>
+            <button id="btn-add-time" class="glass-card timer-add-btn">+۳۰ ثانیه</button>
+          </div>
+        </div>
+
+        <div id="workout-exercises-list" class="workout-exercises-list"></div>
+
+        <!-- تبریک پایان -->
+        <div id="workout-complete" class="workout-complete hidden">
+          <div class="complete-icon">🏆</div>
+          <h2>آفرین! تمرین تموم شد</h2>
+          <p>همه ست‌ها با موفقیت انجام شدند</p>
+          <button id="btn-workout-done" class="neon-btn">بازگشت به برنامه</button>
+        </div>
+      </section>
+
+    </main>
+
+  </div><!-- /#app -->
+
+  <!-- ══════════════════════════════════════
+       MODALS
+  ══════════════════════════════════════ -->
+
+  <!-- Modal: افزودن/ویرایش روز -->
+  <div id="modal-day" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <h3 id="modal-day-title">افزودن روز تمرین</h3>
+        <button class="modal-close icon-btn" data-modal="modal-day">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="input-day-name">نام روز</label>
+          <input type="text" id="input-day-name" class="glass-input" placeholder="مثال: روز سینه و سرشانه" maxlength="50" />
+        </div>
+        <div class="form-group">
+          <label>روز هفته</label>
+          <div class="weekday-picker" id="weekday-picker">
+            <button class="weekday-btn" data-day="شنبه">ش</button>
+            <button class="weekday-btn" data-day="یکشنبه">ی</button>
+            <button class="weekday-btn" data-day="دوشنبه">د</button>
+            <button class="weekday-btn" data-day="سه‌شنبه">س</button>
+            <button class="weekday-btn" data-day="چهارشنبه">چ</button>
+            <button class="weekday-btn" data-day="پنج‌شنبه">پ</button>
+            <button class="weekday-btn" data-day="جمعه">ج</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="input-rest-time">زمان استراحت پیش‌فرض (ثانیه)</label>
+          <input type="number" id="input-rest-time" class="glass-input" value="60" min="10" max="300" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-close glass-card" data-modal="modal-day">انصراف</button>
+        <button id="btn-save-day" class="neon-btn">ذخیره</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: افزودن/ویرایش حرکت -->
+  <div id="modal-exercise" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <h3 id="modal-exercise-title">افزودن حرکت</h3>
+        <button class="modal-close icon-btn" data-modal="modal-exercise">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- آپلود تصویر -->
+        <div class="image-upload-area" id="image-upload-area">
+          <input type="file" id="input-exercise-image" accept="image/*" class="hidden" />
+          <div id="image-preview-wrap" class="image-preview-wrap">
+            <img id="image-preview" src="" alt="پیش‌نمایش" class="hidden" />
+            <div id="image-placeholder" class="image-placeholder">
+              <span>📸</span>
+              <p>تصویر حرکت را انتخاب کنید</p>
+              <span class="upload-hint">از گالری گوشی</span>
+            </div>
+          </div>
+          <button type="button" id="btn-pick-image" class="glass-card pick-image-btn">انتخاب تصویر</button>
+        </div>
+        <div class="form-group">
+          <label for="input-exercise-name">نام حرکت</label>
+          <input type="text" id="input-exercise-name" class="glass-input" placeholder="مثال: پرس سینه با هالتر" maxlength="60" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="input-sets">تعداد ست</label>
+            <input type="number" id="input-sets" class="glass-input" value="3" min="1" max="20" />
+          </div>
+          <div class="form-group">
+            <label for="input-reps">تکرار هر ست</label>
+            <input type="text" id="input-reps" class="glass-input" placeholder="مثال: ۱۲ یا ۸-۱۲" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="input-weight">وزن (کیلو)</label>
+            <input type="number" id="input-weight" class="glass-input" placeholder="اختیاری" min="0" step="0.5" />
+          </div>
+          <div class="form-group">
+            <label for="input-exercise-rest">استراحت (ثانیه)</label>
+            <input type="number" id="input-exercise-rest" class="glass-input" value="60" min="10" max="300" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="input-exercise-note">یادداشت</label>
+          <textarea id="input-exercise-note" class="glass-input" placeholder="نکات تکنیکی، احساسات، ..." rows="2"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-close glass-card" data-modal="modal-exercise">انصراف</button>
+        <button id="btn-save-exercise" class="neon-btn">ذخیره</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Toast Notification ─── -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- JS -->
+  <script src="app.js"></script>
+</body>
+</html>
